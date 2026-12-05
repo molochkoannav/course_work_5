@@ -33,4 +33,8 @@ class Habit(models.Model):
     public = models.BooleanField(default=False, verbose_name="Признак публичности")
 
 
-# Create your models here.
+    def clean(self):
+        """Вызывается при full_clean(): админка, формы, shell."""
+        super().clean()
+
+        # validate_time_to_complete(self.time_to_complete)
