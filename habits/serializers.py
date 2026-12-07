@@ -1,3 +1,4 @@
+import copy
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
@@ -10,22 +11,20 @@ class ModelCleanMixin:
     def validate(self, attrs):
         attrs = super().validate(attrs) # type: ignore
 
-        if self.instance is not None: # type: ignore
-            # update: временно «примеряем» новые поля на копию
-            instance = self.instance   # type: ignore
-            for field, value in attrs.items():
-                setattr(instance, field, value)
+        if self.instance is not None:
+            instance = copy.copy(self.instance)
         else:
-            # create: собираем будущий инстанс
-            instance = self.Meta.model(**attrs)  # type: ignore
-            request = self.context.get("request")  # type: ignore
+            instance = self.Meta.model() # type: ignore
+            request = self.context.get("request") # type: ignore
             if (
                 request is not None
-                and hasattr(request, "user")
+                and getattr(request, "user", None) is not None
                 and request.user.is_authenticated
-                and getattr(instance, "user_id", None) is None
             ):
                 instance.user = request.user
+
+        for field, value in attrs.items():
+            setattr(instance, field, value)
 
         try:
             instance.full_clean()
@@ -33,9 +32,10 @@ class ModelCleanMixin:
             errors = getattr(exc, "message_dict", None) or {
                 "non_field_errors": exc.messages
             }
-            raise serializers.ValidationError(errors)
+            raise serializers.ValidationError(errors) from exc
 
         return attrs
+    instance = None
 
 
 class HabitSerializer(ModelCleanMixin, serializers.ModelSerializer):
@@ -80,7 +80,7 @@ class HabitSerializer(ModelCleanMixin, serializers.ModelSerializer):
     def create(self, validated_data):
         habit = Habit(**validated_data)
         self._sync_next_reminder(habit)
-        # save() сам вызовет full_clean(), дублировать не нужно
+        # save() сам вызовет full_clean()
         habit.save()
         return habit
 

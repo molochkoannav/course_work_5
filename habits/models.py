@@ -1,4 +1,4 @@
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -68,7 +68,6 @@ class Habit(models.Model):
                 & models.Q(time_to_complete__lte=120),
                 name="habit_time_to_complete_between_1_and_120",
             ),
-            # Нельзя одновременно вознаграждение и связанная привычка
             models.CheckConstraint(
                 condition=~(
                     models.Q(connected_habit__isnull=False)
@@ -77,7 +76,6 @@ class Habit(models.Model):
                 ),
                 name="habit_no_reward_and_connected_habit",
             ),
-            # У приятной привычки не может быть вознаграждения или связи
             models.CheckConstraint(
                 condition=~(
                     models.Q(a_pleasant_habit=True)
@@ -91,16 +89,14 @@ class Habit(models.Model):
                 ),
                 name="habit_pleasant_no_reward_no_link",
             ),
-            # Нельзя ссылаться на себя
             models.CheckConstraint(
                 condition=~models.Q(connected_habit_id=models.F("id")),
                 name="habit_no_self_reference",
             ),
         ]
+
     def __str__(self) -> str:
         return f"{self.action} @ {self.time} — {self.place}"
-
-    # ---------- валидация ----------
 
     def clean(self):
         errors: dict[str, str] = {}
@@ -127,13 +123,13 @@ class Habit(models.Model):
         if self.period is not None and not 1 <= self.period <= 7:
             errors["period"] = "Периодичность должна быть от 1 до 7 дней."
 
-        if self.pk and self.connected_habit== self.pk:
+        if self.pk and self.connected_habit_id == self.pk: # type: ignore
             errors["connected_habit"] = "Привычка не может ссылаться сама на себя."
 
         if (
             self.connected_habit
-            and self.user_id
-            and self.connected_habit.user_id != self.user_id
+            and self.user_id # type: ignore
+            and self.connected_habit.user_id != self.user_id # type: ignore
         ):
             errors["connected_habit"] = (
                 "Связанная привычка должна принадлежать тому же пользователю."
@@ -141,8 +137,6 @@ class Habit(models.Model):
 
         if errors:
             raise ValidationError(errors)
-
-    # ---------- сохранение ----------
 
     def save(self, *args, **kwargs):
         skip_clean = kwargs.pop("skip_clean", False)
@@ -154,8 +148,6 @@ class Habit(models.Model):
 
         super().save(*args, **kwargs)
 
-    # ---------- расписание ----------
-
     def compute_next_reminder(self) -> datetime:
         """
         Ближайшее напоминание с учётом периодичности.
@@ -163,8 +155,6 @@ class Habit(models.Model):
         - Если привычка ещё ни разу не выполнялась — ближайшее наступление
           self.time (сегодня, если ещё не прошло, иначе завтра).
         - Если выполнялась — last_completed_at.date() + period дней в self.time.
-          Если это уже в прошлом (просрочка) — оставляем в прошлом, чтобы
-          бот увидел next_reminder <= now и отправил «вы пропустили».
         """
         now = timezone.localtime()
         tz = timezone.get_current_timezone()
@@ -173,13 +163,9 @@ class Habit(models.Model):
             base_date = timezone.localtime(self.last_completed_at).date() + timedelta(
                 days=self.period
             )
-            return timezone.make_aware(
-                datetime.combine(base_date, self.time), tz
-            )
+            return timezone.make_aware(datetime.combine(base_date, self.time), tz)
 
-        candidate = timezone.make_aware(
-            datetime.combine(now.date(), self.time), tz
-        )
+        candidate = timezone.make_aware(datetime.combine(now.date(), self.time), tz)
         if candidate <= now:
             candidate += timedelta(days=1)
         return candidate
@@ -196,4 +182,3 @@ class Habit(models.Model):
             ],
             skip_clean=True,
         )
-    user_id = None

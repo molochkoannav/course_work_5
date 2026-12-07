@@ -1,5 +1,8 @@
-from rest_framework.pagination import PageNumberPagination, LimitOffsetPagination
+from rest_framework.pagination import LimitOffsetPagination
 
 
-class HabitPagination(PageNumberPagination):
-    page_size = 5
+class HabitPagination(LimitOffsetPagination):
+    """Пагинация привычек: по 5 записей на страницу (limit/offset)."""
+
+    default_limit = 5
+    max_limit = 5

@@ -19,7 +19,7 @@ class HabitAdmin(admin.ModelAdmin):
         "last_completed_at",
     )
     list_filter = ("a_pleasant_habit", "public", "period")
-    search_fields = ("action", "place", "user__username", "user__email")
+    search_fields = ("action", "place", "user__email")
     readonly_fields = (
         "next_reminder",
         "last_completed_at",
