@@ -15,13 +15,12 @@ dependencies = [
     "drf-spectacular==0.30.0",
     "django-extensions==4.1",
     "psycopg[binary]==3.3.9",
-    "celery==5.7.0",
-    "redis==8.2.0",
     "django-celery-beat==2.1.0",
     "django-celery-results==2.6.0",
     "requests==2.34.2",
     "python-dotenv==1.2.4",
     "tzdata==2026.6",
+    "pyTelegramBotAPI==4.29.1",
 ]
 
 [build-system]

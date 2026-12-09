@@ -1,11 +1,25 @@
-
 from django.contrib import admin
 from django.urls import include, path
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularRedocView,
+    SpectacularSwaggerView,
+)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("habits/", include("habits.urls"), name="habits"),
-    path("users/", include("users.urls"), name="users"),
-     path("telegram/", include("telegram_bot.urls")),
-
+    path("habits/", include("habits.urls")),
+    path("users/", include("users.urls")),
+    path("telegram/", include("telegram_bot.urls")),
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path(
+        "api/docs/",
+        SpectacularSwaggerView.as_view(url_name="schema"),
+        name="swagger-ui",
+    ),
+    path(
+        "api/redoc/",
+        SpectacularRedocView.as_view(url_name="schema"),
+        name="redoc",
+    ),
 ]
