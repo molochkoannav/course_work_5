@@ -1,0 +1,42 @@
+[project]
+name = "course-work-5"
+version = "0.1.0"
+description = "Habits Tracker backend (Django REST Framework)"
+readme = "README.md"
+authors = [
+    { name = "Ann Molochko", email = "molochkoannav@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "Django==6.0.11",
+    "djangorestframework==3.18.3",
+    "djangorestframework-simplejwt==5.5.1",
+    "django-cors-headers==4.9.0",
+    "drf-spectacular==0.30.0",
+    "django-extensions==4.1",
+    "psycopg[binary]==3.3.9",
+    "django-celery-beat==2.9.0",
+    "django-celery-results==2.6.0",
+    "celery==5.7.0",
+    "redis==8.2.0",
+    "requests==2.34.2",
+    "python-dotenv==1.2.4",
+    "tzdata==2026.6",
+    "pyTelegramBotAPI==4.38.0",
+    "PySocks==1.7.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "black==26.10.1",
+    "ruff==0.17.6",
+    "coverage>=7.0",
+    "pip==26.2.2",
+]
