@@ -16,7 +16,7 @@ services:
     restart: unless-stopped
     volumes:
       - .:/app
-    ports:
+    expose:
       - "8000"
     env_file:
       - .env

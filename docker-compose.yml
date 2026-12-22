@@ -19,7 +19,7 @@
   
     volumes:
       - .:/app
-    ports:
+    expose:
       - "8080"
     env_file:
       - .env
