@@ -1,0 +1,99 @@
+[project]
+name = "course-work-5"
+version = "0.1.0"
+description = "Habits Tracker backend (Django REST Framework)"
+readme = "README.md"
+authors = [
+    { name = "Ann Molochko", email = "molochkoannav@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "Django==6.0.11",
+    "djangorestframework==3.18.3",
+    "djangorestframework-simplejwt==5.5.1",
+    "django-cors-headers==4.9.0",
+    "drf-spectacular==0.30.0",
+    "django-extensions==4.1",
+    "psycopg[binary]==3.3.9",
+    "django-celery-beat==2.9.0",
+    "django-celery-results==2.6.0",
+    "celery==5.7.0",
+    "redis==8.2.0",
+    "requests==2.34.2",
+    "python-dotenv==1.2.4",
+    "tzdata==2026.6",
+    "pyTelegramBotAPI==4.38.0",
+    "PySocks==1.7.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "black==26.10.1",
+    "flake8==7.3.0",
+    "flake8-pyproject==1.2.4",
+    "isort==8.0.1",
+    "ruff==0.17.6",
+    "coverage>=7.0",
+    "pip==26.2.2",
+]
+
+[tool.black]
+line-length = 88
+target-version = ["py312"]
+extend-exclude = '''
+/(
+    \.venv
+  | venv_old_backup
+  | migrations
+  | \.ruff_cache
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 88
+skip = [".venv", "venv_old_backup", "migrations", ".ruff_cache"]
+
+[tool.flake8]
+max-line-length = 88
+extend-ignore = ["E203", "W503"]
+exclude = [
+    ".git",
+    "__pycache__",
+    ".venv",
+    "venv_old_backup",
+    "migrations",
+    ".ruff_cache",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = [".venv", "venv_old_backup", "migrations", ".ruff_cache"]
+
+[tool.ruff.lint]
+extend-ignore = ["RUF012", "RUF100", "RUF059", "E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["habits", "habits_tracker", "telegram_bot", "users"]
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "*/tests.py",
+    ".venv/*",
+    "venv_old_backup/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
