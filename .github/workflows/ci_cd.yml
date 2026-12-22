@@ -102,8 +102,8 @@ jobs:
           script_stop: true
           script: |
             set -euo pipefail
-            cd /srv/course_work
-            git config --global --add safe.directory /srv/course_work
+            cd /srv/course_work/course_work_5
+            git config --global --add safe.directory /srv/course_work/course_work_5
             git fetch --prune origin
             git fetch origin "$BRANCH_NAME"
             git reset --hard "origin/$BRANCH_NAME"
