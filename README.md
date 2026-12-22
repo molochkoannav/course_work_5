@@ -1,93 +1,57 @@
-# Habits Tracker (Трекер полезных привычек)
+﻿# Habits Tracker (Трекер полезных привычек)
 
-Бэкенд-часть SPA-приложения для трекера привычек по книге Джеймса Клира «Атомные привычки».  
-Проект на Django + Django REST Framework.
+Бэкенд SPA-приложения для трекера привычек по книге Джеймса Клира «Атомные привычки».  
+Стек: Python, Django 6, Django REST Framework, Simple JWT, PostgreSQL, Celery, Redis, Telegram Bot API, drf-spectacular.
 
-> Важно: этот README подготовлен как документация к проекту. Текущее состояние кода проверено отдельно в файле `Справка_course_work_5_соответствие_и_код.md` на рабочем столе: часть функций в коде ещё не реализована/не подключена.
-
-## Стек
-
-- Python 3.12+ (в `pyproject.toml` сейчас указано `>=3.15` — при необходимости привести в соответствие с окружением)
-- Django
-- Django REST Framework
-- Simple JWT (JWT-авторизация)
-- PostgreSQL
-- Celery + Redis (отложенные напоминания)
-- Telegram Bot API (уведомления)
-- drf-spectacular (документация API)
-- django-cors-headers (CORS для SPA-фронтенда)
-
-## Возможности (по заданию)
+## Возможности
 
 - Регистрация и авторизация пользователей (JWT).
 - CRUD привычек текущего пользователя.
-- Публичный список привычек (только просмотр).
-- Валидация правил привычек:
-  - нельзя одновременно указать вознаграждение и связанную привычку;
-  - время выполнения не больше 120 секунд;
-  - в связанные привычки можно выбирать только приятные привычки;
-  - у приятной привычки не может быть вознаграждения или связанной привычки;
-  - периодичность от 1 до 7 дней (не реже 1 раза в 7 дней).
-- Пагинация списка привычек (5 на страницу, `limit/offset/count/results`).
-- Напоминания в Telegram через Celery по расписанию.
-- CORS для подключения фронтенда.
-- Документация API (Swagger/Redoc).
+- Публичный список привычек (только чтение).
+- Валидация бизнес-правил привычек (время выполнения <= 120 сек, период 1-7 дней, ограничения для приятных/связанных привычек).
+- Пагинация списка привычек: 5 на страницу (`limit/offset`).
+- Напоминания в Telegram через Celery Beat.
+- Документация API: Swagger / Redoc / OpenAPI schema.
+- CORS для подключения SPA-фронтенда.
 
 ## Структура проекта
 
 ```text
 course_work_5/
-├── habits_tracker/          # Настройки Django, urls, celery
-├── habits/                  # Приложение привычек
-├── users/                   # Пользователи, регистрация, JWT
-├── telegram_bot/            # Интеграция с Telegram и задачи напоминаний
+├── habits/                 # Приложение привычек (модели, API, валидация)
+├── users/                  # Пользователи, регистрация, JWT
+├── telegram_bot/           # Telegram-бот, привязка чата, задачи напоминаний
+├── habits_tracker/         # Настройки Django, celery, urls, wsgi/asgi
+├── nginx/                  # Конфигурация Nginx для Docker
+├── .github/workflows/      # CI/CD (GitHub Actions)
+├── docker-compose.yml      # Локальный запуск в Docker
+├── docker-compose.prod.yml # Продакшн-конфигурация Docker Compose
+├── Dockerfile
 ├── manage.py
 ├── pyproject.toml
 ├── requirements.txt
-├── .env                     # Локальные секреты (не коммитить)
-└── .env.template            # Шаблон переменных окружения
+└── .env.template
 ```
 
-## Переменные окружения
+## Требования
 
-Создайте `.env` на основе `.env.template`.
+- Python 3.12+ (проект проверялся на Python 3.14/3.15)
+- PostgreSQL 16+
+- Redis 7+ (для Celery broker и/или backend)
+- Git
 
-Пример:
+Для Docker-запуска: Docker + Docker Compose plugin.
 
-```env
-SECRET_KEY=your-secret-key
-DEBUG=True
-ALLOWED_HOSTS=127.0.0.1,localhost
+## Локальный запуск (без Docker)
 
-DATABASE_NAME=habits_db
-DATABASE_USER=postgres
-DATABASE_PASSWORD=postgres
-DATABASE_HOST=127.0.0.1
-DATABASE_PORT=5432
-
-# CORS
-CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
-
-# Telegram
-TELEGRAM_BOT_TOKEN=your-telegram-bot-token
-
-# Celery / Redis
-CELERY_BROKER_URL=redis://127.0.0.1:6379/0
-CELERY_RESULT_BACKEND=redis://127.0.0.1:6379/0
-```
-
-Нельзя коммитить реальный `.env` и токен Telegram-бота.
-
-## Установка и запуск
-
-### 1. Клонирование и переход в проект
+### 1. Клонировать проект
 
 ```bash
-git clone <repo_url>
+git clone <URL_РЕПОЗИТОРИЯ>
 cd course_work_5
 ```
 
-### 2. Виртуальное окружение
+### 2. Создать и активировать виртуальное окружение
 
 Windows (PowerShell):
 ```powershell
@@ -97,214 +61,316 @@ python -m venv .venv
 
 Linux/macOS:
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Установка зависимостей
+### 3. Установить зависимости
 
 ```bash
+pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Или через uv (если используется):
+Альтернатива (uv):
 ```bash
 uv sync
 ```
 
-### 4. Настройка `.env`
+### 4. Настроить переменные окружения
 
-```bash
-# Скопируйте шаблон и заполните значения
-# Windows PowerShell:
+Скопируйте шаблон и заполните значения:
+
+```powershell
 Copy-Item .env.template .env
 ```
 
-### 5. Миграции
+```bash
+# Linux/macOS
+cp .env.template .env
+```
+
+Минимально нужные параметры (`.env`):
+
+```env
+SECRET_KEY=your-secret-key
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+
+DATABASE_NAME=habit_tracker
+DATABASE_USER=postgres
+DATABASE_PASSWORD=postgres
+DATABASE_HOST=127.0.0.1
+DATABASE_PORT=5432
+
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+TIME_ZONE=Europe/Moscow
+
+# Telegram (необязательно для запуска API)
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_PROXY=
+
+# Celery / Redis
+CELERY_BROKER_URL=redis://127.0.0.1:6379/0
+CELERY_RESULT_BACKEND=django-db
+```
+
+> Не коммитьте реальный `.env` и токены. `.env` уже игнорируется git.
+
+### 5. Подготовить базу данных
+
+Создайте БД PostgreSQL (имя/пользователь/пароль должны совпадать с `.env`), затем примените миграции:
 
 ```bash
 python manage.py migrate
 ```
 
-### 6. Создание суперпользователя (для админки)
+Создайте суперпользователя (для админки):
 
 ```bash
 python manage.py createsuperuser
 ```
 
-### 7. Запуск сервера
+### 6. Запустить сервер разработки
 
 ```bash
 python manage.py runserver
 ```
 
-API будет доступно по адресу: `http://127.0.0.1:8000/`
+API: `http://127.0.0.1:8000/`  
+Админка: `http://127.0.0.1:8000/admin/`
 
-## Запуск Celery (напоминания)
+## Локальный запуск через Docker
 
-Для напоминаний нужен запущенный Redis.
+1. Создайте `.env` из `.env.template`.
+2. Для Docker укажите хосты сервисов по именам контейнеров:
 
-### 1. Запустить Redis
-
-Пример (если Redis установлен локально):
-```bash
-redis-server
+```env
+DATABASE_HOST=db
+DATABASE_PORT=5432
+CELERY_BROKER_URL=redis://redis:6379/0
+CELERY_RESULT_BACKEND=django-db
 ```
 
-### 2. Запустить Celery worker
+3. Запустите сервисы:
 
-Linux/macOS:
+```bash
+docker compose up --build
+```
+
+Сервисы `docker-compose.yml`: `web`, `db`, `redis`, `celery`, `celery-beat`, `nginx`.  
+Nginx публикуется на `http://localhost:8080/` (проксирует запросы в `web`).
+
+Остановка:
+
+```bash
+docker compose down
+```
+
+## Celery и Telegram-напоминания
+
+Для отправки напоминаний должны быть запущены Redis, Celery worker и Celery Beat.
+
+Worker:
 ```bash
 celery -A habits_tracker worker -l info
 ```
 
-Windows:
-```bash
-celery -A habits_tracker worker -l info --pool=solo
-```
-
-### 3. Запустить Celery Beat (планировщик)
-
+Beat:
 ```bash
 celery -A habits_tracker beat -l info
 ```
 
-Beat периодически запускает задачу, которая проверяет привычки с наступившим временем напоминания и отправляет сообщения в Telegram.
+Windows (worker):
+```bash
+celery -A habits_tracker worker -l info --pool=solo
+```
 
-## Telegram-бот
+Периодическая задача настроена в `habits_tracker/settings.py` (`CELERY_BEAT_SCHEDULE`) и выполняется каждую минуту.
 
-1. Создать бота через [@BotFather](https://t.me/BotFather).
-2. Получить токен и записать его в `.env` (`TELEGRAM_BOT_TOKEN`).
-3. Запустить бота:
+### Telegram-бот
+
+1. Создайте бота через [@BotFather](https://t.me/BotFather) и укажите токен в `.env` (`TELEGRAM_BOT_TOKEN`).
+2. Запустите бота:
 
 ```bash
 python telegram_bot/bot.py
 ```
 
-4. Получить access-токен через `POST /users/login/` и отправить боту команду `/bind <access_token>`.
-5. Для напоминаний запустить Celery worker и beat (см. выше).
+3. Получите access-токен (`POST /users/login/`) и привяжите чат командой боту:
+`/bind <access_token>`
 
 Команды бота: `/start`, `/help`, `/bind`, `/unbind`, `/habits`, `/add`, `/done`, `/del`.
 
-Если `api.telegram.org` недоступен, укажите прокси в `.env` (`TELEGRAM_PROXY`).
-Для SOCKS5-прокси используется пакет `PySocks` (уже добавлен в зависимости).
+Если Telegram API недоступен напрямую, задайте прокси в `.env` (`TELEGRAM_PROXY`, например `http://127.0.0.1:8080` или `socks5h://127.0.0.1:9150`).
 
-## Авторизация (JWT)
+## API (основные эндпоинты)
 
-1. Зарегистрировать пользователя.
-2. Получить access/refresh токены через логин.
-3. Передавать access-токен в заголовке:
+### Пользователи
+- `POST /users/register/` — регистрация
+- `POST /users/login/` — получение JWT (access/refresh)
+- `POST /users/token/refresh/` — обновление access-токена
+
+### Привычки (требуется JWT)
+- `GET /habits/` — список привычек текущего пользователя (пагинация)
+- `POST /habits/` — создание привычки
+- `GET /habits/{id}/` — получение привычки
+- `PUT /habits/{id}/` — полное обновление
+- `PATCH /habits/{id}/` — частичное обновление
+- `DELETE /habits/{id}/` — удаление
+- `GET /habits/public/` — список публичных привычек
+
+### Документация
+- `GET /api/schema/` — OpenAPI schema
+- `GET /api/docs/` — Swagger UI
+- `GET /api/redoc/` — Redoc
+
+Пример заголовка авторизации:
 
 ```http
 Authorization: Bearer <access_token>
 ```
 
-Обновление access-токена:
-```http
-POST /users/token/refresh/
-```
-
-## Эндпоинты
-
-Ниже — целевой набор эндпоинтов по заданию.
-
-### Пользователи
-- `POST /users/register/` — регистрация.
-- `POST /users/login/` — получение JWT токенов.
-- `POST /users/token/refresh/` — обновление access-токена.
-
-### Привычки (только для авторизованного пользователя)
-- `GET /habits/` — список привычек текущего пользователя (пагинация).
-- `POST /habits/` — создание привычки.
-- `GET /habits/{id}/` — просмотр своей привычки.
-- `PUT /habits/{id}/` — полное обновление своей привычки.
-- `PATCH /habits/{id}/` — частичное обновление своей привычки.
-- `DELETE /habits/{id}/` — удаление своей привычки.
-
-### Публичные привычки
-- `GET /habits/public/` — список публичных привычек (только чтение).
-
-### Документация
-- `GET /api/schema/` — OpenAPI schema.
-- `GET /api/docs/` — Swagger UI.
-- `GET /api/redoc/` — Redoc.
-
-## Пример создания привычки
-
-```json
-{
-  "name_habit": "Прогулка после ужина",
-  "place": "Во дворе",
-  "time": "20:30:00",
-  "action": "Пройтись 10 минут вокруг квартала",
-  "a_pleasant_habit": false,
-  "connected_habit": null,
-  "period": 1,
-  "remuneration": null,
-  "time_to_complete": 120,
-  "public": false
-}
-```
-
-## Правила валидации привычек
-
-- Нельзя одновременно указывать `remuneration` и `connected_habit`.
-- `time_to_complete` должно быть от 1 до 120 секунд.
-- В `connected_habit` можно выбрать только приятную привычку (`a_pleasant_habit=true`).
-- У приятной привычки нельзя указывать `remuneration` или `connected_habit`.
-- `period` должен быть от 1 до 7 дней.
-
-## Пагинация
-
-Список привычек возвращается постранично (по 5 элементов).
-
-Формат ответа:
-```json
-{
-  "count": 12,
-  "next": "http://127.0.0.1:8000/habits/?limit=5&offset=5",
-  "previous": null,
-  "results": []
-}
-```
-
-Параметры:
-- `limit` — количество элементов на странице.
-- `offset` — смещение.
-
-## CORS
-
-Для SPA-фронтенда в настройках должны быть разрешены домены фронтенда через `CORS_ALLOWED_ORIGINS` (через `.env`).
-
-## Тесты и покрытие
+## Тесты и качество кода
 
 Запуск тестов:
+
 ```bash
 python manage.py test
 ```
 
-Проверка покрытия:
+Покрытие:
+
 ```bash
 coverage run manage.py test
 coverage report -m
-coverage html
 ```
 
-Цель по заданию: покрытие тестами 80%+.
-
-## Проверка стиля
+Линтеры/форматирование:
 
 ```bash
-ruff check .
 black --check .
+isort --check-only .
+flake8 .
+ruff check .
 ```
 
-## Примечания по текущему состоянию репозитория
+Конфигурация инструментов находится в `pyproject.toml` (и `.flake8` для flake8).
 
-На момент проверки кода:
-- CORS, Celery/Beat, Telegram-рассылка, документация API, `.env.template`, публичный эндпоинт и тесты требуют доработки/подключения;
-- в `habits/serializers.py` есть ошибка в валидации создания привычки;
-- пагинация описана по заданию, но в коде пока не подключена;
-- зависимости в `requirements.txt` нужно синхронизировать с фактическим стеком.
+## CI/CD (GitHub Actions)
 
-Подробный список несоответствий и примеры недостающего кода: `Справка_course_work_5_соответствие_и_код.md` (на рабочем столе).
+Workflow: `.github/workflows/ci_cd.yml`.
+
+### Что делает pipeline
+
+- **Триггеры:** `push` (все ветки), `pull_request` в `main`, ручной запуск (`workflow_dispatch`).
+- **Job `test` (Ubuntu):**
+  - поднимает сервисы PostgreSQL 16 и Redis 7;
+  - устанавливает Python 3.14 и зависимости из `requirements.txt`;
+  - выполняет `python manage.py check`;
+  - выполняет `python manage.py test`.
+- **Job `deploy` (после успешного `test`):**
+  - подключается к серверу по SSH;
+  - обновляет код в `/srv/course_work` до текущей ветки;
+  - пересобирает и перезапускает контейнеры через `docker-compose.prod.yml`;
+  - выполняет миграции и `collectstatic`;
+  - проверяет и перезагружает Nginx.
+
+### Настройка CI/CD
+
+1. В GitHub откройте `Settings -> Secrets and variables -> Actions` и добавьте secrets:
+   - `SSH_HOST` — IP/домен сервера
+   - `SSH_USER` — пользователь SSH
+   - `SSH_KEY` — приватный SSH-ключ
+   - `SSH_FINGERPRINT` — fingerprint ключа хоста (для проверки)
+2. (Опционально) настройте Environment `production` в GitHub (URL уже указан в workflow).
+3. Убедитесь, что сервер подготовлен (см. раздел ниже) и каталог деплоя совпадает с workflow (`/srv/course_work`).
+4. Проверьте workflow вручную через вкладку **Actions -> CI/CD -> Run workflow** или пушем в репозиторий.
+
+## Деплой на сервер (Docker Compose)
+
+Ниже инструкция для продакшн-конфигурации из `docker-compose.prod.yml` (web + db + redis + celery + celery-beat + nginx).
+
+### 1. Подготовить сервер
+
+- Установите Docker и Docker Compose plugin.
+- Откройте порты (минимум 80/HTTP; для внешнего доступа к Nginx в текущей конфигурации используется порт 8080 на хосте).
+- Создайте каталог проекта, например:
+
+```bash
+sudo mkdir -p /srv/course_work
+sudo chown $USER:$USER /srv/course_work
+```
+
+### 2. Клонировать проект на сервер
+
+```bash
+cd /srv
+git clone <URL_РЕПОЗИТОРИЯ> course_work
+cd /srv/course_work
+```
+
+### 3. Создать production `.env`
+
+```bash
+cp .env.template .env
+```
+
+Заполните production-значения (пример):
+
+```env
+SECRET_KEY=<случайный-секретный-ключ>
+DEBUG=False
+ALLOWED_HOSTS=your-domain.com,XX.XX.XX.XX
+
+DATABASE_NAME=habit_tracker
+DATABASE_USER=postgres
+DATABASE_PASSWORD=<надежный-пароль>
+DATABASE_HOST=db
+DATABASE_PORT=5432
+
+CORS_ALLOWED_ORIGINS=https://your-frontend-domain.com
+TIME_ZONE=Europe/Moscow
+
+TELEGRAM_BOT_TOKEN=<токен-бота>
+TELEGRAM_PROXY=
+
+CELERY_BROKER_URL=redis://redis:6379/0
+CELERY_RESULT_BACKEND=django-db
+```
+
+Важно: для Docker Compose внутри сети используйте `DATABASE_HOST=db` и `redis://redis:6379/0`.
+
+### 4. Первый запуск
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml run --rm web python manage.py migrate --noinput
+docker compose -f docker-compose.prod.yml run --rm web python manage.py collectstatic --noinput
+docker compose -f docker-compose.prod.yml ps
+```
+
+Проверка:
+
+```bash
+docker compose -f docker-compose.prod.yml logs -f web
+curl http://127.0.0.1:8080/admin/
+```
+
+### 5. Обновление вручную (без CI)
+
+```bash
+cd /srv/course_work
+git pull
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml run --rm web python manage.py migrate --noinput
+docker compose -f docker-compose.prod.yml run --rm web python manage.py collectstatic --noinput
+docker compose -f docker-compose.prod.yml exec -T nginx nginx -s reload
+```
+
+### Примечания по продакшну
+
+- В `docker-compose.prod.yml` Nginx опубликован на `8080:80` (можно заменить на `80:80` при наличии домена/стандартного HTTP).
+- `nginx/default.conf` проксирует Django на `web:8080` и отдаёт статику из `/app/staticfiles`.
+- Для HTTPS добавьте сертификаты и 443-порт в Nginx/compose (в шаблоне есть закомментированные подсказки).
+- Перед production-запуском убедитесь, что `DEBUG=False`, задан надёжный `SECRET_KEY`, и `ALLOWED_HOSTS` ограничен вашими доменами/IP.
