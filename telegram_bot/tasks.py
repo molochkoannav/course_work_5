@@ -36,12 +36,13 @@ def send_habit_reminders():
 
         if telegram_profile is not None:
             try:
-                if send_telegram_message(telegram_profile.chat_id, format_habit_message(habit)): # type: ignore
+                message = format_habit_message(habit)
+                if send_telegram_message(telegram_profile.chat_id, message):
                     sent += 1
                     logger.info(
                         "Напоминание отправлено: %s (user_id=%s)",
                         habit.name_habit,
-                        habit.user_id, # type: ignore
+                        habit.user_id,  # type: ignore
                     )
             except Exception:
                 logger.exception(

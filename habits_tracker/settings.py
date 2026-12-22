@@ -5,6 +5,7 @@ Django settings for habits_tracker project.
 """
 
 import os
+import sys
 from datetime import timedelta
 from pathlib import Path
 
@@ -88,9 +89,16 @@ DATABASES = {
 }
 
 
+if "test" in sys.argv:
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+
 AUTH_PASSWORD_VALIDATORS = [
     {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+        "NAME": (
+            "django.contrib.auth.password_validation."
+            "UserAttributeSimilarityValidator"
+        ),
     },
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",

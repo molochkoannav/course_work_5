@@ -36,7 +36,64 @@ package = false
 [dependency-groups]
 dev = [
     "black==26.10.1",
+    "flake8==7.3.0",
+    "flake8-pyproject==1.2.4",
+    "isort==8.0.1",
     "ruff==0.17.6",
     "coverage>=7.0",
     "pip==26.2.2",
 ]
+
+[tool.black]
+line-length = 88
+target-version = ["py312"]
+extend-exclude = '''
+/(
+    \.venv
+  | venv_old_backup
+  | migrations
+  | \.ruff_cache
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 88
+skip = [".venv", "venv_old_backup", "migrations", ".ruff_cache"]
+
+[tool.flake8]
+max-line-length = 88
+extend-ignore = ["E203", "W503"]
+exclude = [
+    ".git",
+    "__pycache__",
+    ".venv",
+    "venv_old_backup",
+    "migrations",
+    ".ruff_cache",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = [".venv", "venv_old_backup", "migrations", ".ruff_cache"]
+
+[tool.ruff.lint]
+extend-ignore = ["RUF012", "RUF100", "RUF059", "E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["habits", "habits_tracker", "telegram_bot", "users"]
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "*/tests.py",
+    ".venv/*",
+    "venv_old_backup/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true

@@ -7,6 +7,7 @@ from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
+
 def send_telegram_message(chat_id: int, text: str) -> bool:
     """Отправляет сообщение в Telegram. Возвращает True при успехе."""
     token = getattr(settings, "TELEGRAM_BOT_TOKEN", "")

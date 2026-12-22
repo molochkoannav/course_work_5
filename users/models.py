@@ -26,6 +26,7 @@ class CustomUserManager(BaseUserManager):
 
 class CustomUser(AbstractUser):
     """Кастомная модель пользователя"""
+
     username = None
     phone_number = models.CharField(
         max_length=20,

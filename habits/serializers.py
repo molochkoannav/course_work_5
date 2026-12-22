@@ -1,4 +1,5 @@
 import copy
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
@@ -9,13 +10,13 @@ class ModelCleanMixin:
     """Вызывает full_clean() у инстанса модели перед сохранением."""
 
     def validate(self, attrs):
-        attrs = super().validate(attrs) # type: ignore
+        attrs = super().validate(attrs)  # type: ignore
 
         if self.instance is not None:
             instance = copy.copy(self.instance)
         else:
-            instance = self.Meta.model() # type: ignore
-            request = self.context.get("request") # type: ignore
+            instance = self.Meta.model()  # type: ignore
+            request = self.context.get("request")  # type: ignore
             if (
                 request is not None
                 and getattr(request, "user", None) is not None
@@ -35,6 +36,7 @@ class ModelCleanMixin:
             raise serializers.ValidationError(errors) from exc
 
         return attrs
+
     instance = None
 
 

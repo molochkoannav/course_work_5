@@ -28,7 +28,7 @@ class RegisterView(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
 
-        refresh = RefreshToken.for_user(user) # type: ignore
+        refresh = RefreshToken.for_user(user)  # type: ignore
 
         return Response(
             {

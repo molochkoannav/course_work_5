@@ -123,13 +123,13 @@ class Habit(models.Model):
         if self.period is not None and not 1 <= self.period <= 7:
             errors["period"] = "Периодичность должна быть от 1 до 7 дней."
 
-        if self.pk and self.connected_habit_id == self.pk: # type: ignore
+        if self.pk and self.connected_habit_id == self.pk:  # type: ignore
             errors["connected_habit"] = "Привычка не может ссылаться сама на себя."
 
         if (
             self.connected_habit
-            and self.user_id # type: ignore
-            and self.connected_habit.user_id != self.user_id # type: ignore
+            and self.user_id  # type: ignore
+            and self.connected_habit.user_id != self.user_id  # type: ignore
         ):
             errors["connected_habit"] = (
                 "Связанная привычка должна принадлежать тому же пользователю."

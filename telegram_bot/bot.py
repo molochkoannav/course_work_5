@@ -1,4 +1,3 @@
-
 import html
 import os
 import sys
@@ -131,7 +130,7 @@ def cmd_habits(message):
         return
     profile = get_profile(message)
 
-    habits = list(Habit.objects.filter(user=profile.user).order_by("time", "pk")) # type: ignore
+    habits = list(Habit.objects.filter(user=profile.user).order_by("time", "pk"))
     if not habits:
         bot.reply_to(message, "У вас пока нет привычек. Добавьте: /add")
         return
@@ -172,7 +171,7 @@ def cmd_add(message):
         return
 
     habit = Habit(
-        user=profile.user, # type: ignore
+        user=profile.user,  # type: ignore
         name_habit=name,
         place=place,
         time=habit_time,
@@ -208,7 +207,7 @@ def cmd_done(message):
         )
         return
 
-    habit = Habit.objects.filter(pk=int(parts[1]), user=profile.user).first() # type: ignore
+    habit = Habit.objects.filter(pk=int(parts[1]), user=profile.user).first()
     if habit is None:
         bot.reply_to(message, "Привычка с таким ID не найдена.")
         return
@@ -237,7 +236,7 @@ def cmd_del(message):
         bot.reply_to(message, "Использование: <code>/del ID</code>")
         return
 
-    habit = Habit.objects.filter(pk=int(parts[1]), user=profile.user).first() # type: ignore
+    habit = Habit.objects.filter(pk=int(parts[1]), user=profile.user).first()
     if habit is None:
         bot.reply_to(message, "Привычка с таким ID не найдена.")
         return
