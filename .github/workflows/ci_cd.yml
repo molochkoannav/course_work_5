@@ -103,8 +103,7 @@ jobs:
           script: |
             set -euo pipefail
             cd /srv/course_work
-            git config --global --add safe.directory /srv/school-api
-
+            git config --global --add safe.directory /srv/course_work
             git fetch --prune origin
             git fetch origin "$BRANCH_NAME"
             git reset --hard "origin/$BRANCH_NAME"
